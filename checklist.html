@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>清掃ロボット導入チェックリスト｜無料ツール</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #0d0d0d; --surface: #1a1a1a; --border: #2a2a2a;
+    --text: #f0f0f0; --text2: #aaa; --text3: #555;
+    --accent: #2ecc8a; --accent-dim: #1a4a2e;
+    --warn: #ffc107; --danger: #e74c3c;
+  }
+  body { background: var(--bg); color: var(--text); font-family: system-ui, 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; min-height: 100vh; }
+
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 20px 24px; text-align: center; }
+  header h1 { font-size: clamp(18px, 4vw, 26px); font-weight: 800; }
+  header h1 span { color: var(--accent); }
+  header p { color: var(--text2); font-size: 13px; margin-top: 6px; }
+
+  .progress-bar-wrap { background: var(--surface); border-bottom: 1px solid var(--border); padding: 16px 24px; }
+  .progress-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .progress-count { font-size: 13px; color: var(--text2); }
+  .progress-pct { font-size: 18px; font-weight: 700; color: var(--accent); }
+  .progress-bar { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #27ae74); border-radius: 4px; transition: width 0.3s ease; }
+
+  .result-msg { margin: 0 24px 0; padding: 12px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; text-align: center; display: none; }
+  .result-msg.show { display: block; }
+  .result-80 { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent); }
+  .result-50 { background: #3a2a00; color: var(--warn); border: 1px solid var(--warn); }
+  .result-low { background: #2a1a1a; color: var(--danger); border: 1px solid var(--danger); }
+
+  main { max-width: 700px; margin: 0 auto; padding: 24px; }
+
+  .section-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 20px; overflow: hidden; }
+  .section-header { padding: 16px 20px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); }
+  .section-header .step { font-size: 10px; background: var(--accent); color: #0d0d0d; font-weight: 700; border-radius: 4px; padding: 2px 8px; }
+  .section-header h2 { font-size: 15px; font-weight: 700; flex: 1; }
+  .section-progress { font-size: 12px; color: var(--text2); }
+
+  .check-list { padding: 8px 0; }
+  .check-item { display: flex; align-items: flex-start; gap: 12px; padding: 11px 20px; cursor: pointer; transition: background 0.15s; }
+  .check-item:hover { background: #1f1f1f; }
+  .check-item.checked { background: #0d1f14; }
+  .checkbox { width: 20px; height: 20px; border: 2px solid var(--border); border-radius: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; transition: all 0.15s; }
+  .check-item.checked .checkbox { background: var(--accent); border-color: var(--accent); }
+  .checkbox::after { content: ''; width: 6px; height: 10px; border: 2px solid #0d0d0d; border-top: none; border-left: none; transform: rotate(45deg) scaleX(0); transition: transform 0.15s; }
+  .check-item.checked .checkbox::after { transform: rotate(45deg) scaleX(1); }
+  .check-text { font-size: 13px; color: var(--text2); line-height: 1.6; transition: color 0.15s; }
+  .check-item.checked .check-text { color: var(--accent); }
+
+  .actions { display: flex; gap: 12px; justify-content: center; margin: 24px 0; flex-wrap: wrap; }
+  .btn { padding: 10px 24px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; font-family: inherit; transition: all 0.2s; }
+  .btn-primary { background: var(--accent); color: #0d0d0d; }
+  .btn-primary:hover { background: #27ae74; }
+  .btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--text2); color: var(--text); }
+
+  .cta-box { background: var(--accent-dim); border: 1px solid var(--accent); border-radius: 12px; padding: 24px; text-align: center; margin-top: 12px; }
+  .cta-box h3 { color: var(--accent); font-size: 16px; margin-bottom: 8px; }
+  .cta-box p { color: var(--text2); font-size: 13px; margin-bottom: 16px; }
+  .cta-box .btn-primary { font-size: 14px; padding: 10px 28px; }
+
+  footer { text-align: center; padding: 24px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text3); margin-top: 24px; }
+
+  @media print {
+    header, .progress-bar-wrap, .actions, .cta-box, footer { display: none !important; }
+    .check-item.checked .check-text { color: green; font-weight: 600; }
+    body { background: white; color: black; }
+    .section-card { border: 1px solid #ccc; break-inside: avoid; }
+    .result-msg.show { display: block; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>清掃ロボット導入<span>チェックリスト</span></h1>
+  <p>導入前に確認すべき26項目 ― 無料ツール by 清掃コンサルタント ひーくん</p>
+</header>
+
+<div class="progress-bar-wrap">
+  <div class="progress-top">
+    <span class="progress-count" id="progressCount">0 / 26 完了</span>
+    <span class="progress-pct" id="progressPct">0%</span>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+</div>
+
+<div class="result-msg" id="resultMsg"></div>
+
+<main>
+
+  <!-- Step 1 -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="step">Step 1</span>
+      <h2>導入目的の明確化</h2>
+      <span class="section-progress" id="sp1">0/5</span>
+    </div>
+    <div class="check-list" data-step="1">
+      <div class="check-item" onclick="toggle(this)">
+        <div class="checkbox"></div>
+        <span class="check-text">人手不足・コスト削減が主目的として設定されている</span>
+      </div>
+      <div class="check-item" onclick="toggle(this)">
+        <div class="checkbox"></div>
+        <span class="check-text">清掃品質の均一化・標準化が目的として整理されている</span>
+      </div>
+      <div class="check-item" onclick="toggle(this)">
+        <div class="checkbox"></div>
+        <span class="check-text">特定エリア（駐車場・廊下・フロア等）の無人清掃が目的として明確化されている</span>
+      </div>
+      <div class="check-item" onclick="toggle(this)">
+        <div class="checkbox"></div>
+        <span class="check-text">対外PR・見学対応・ブランディング向上を目的に含んでいる</span>
+      </div>
+      <div class="check-item" onclick="toggle(this)">
+        <div class="checkbox"></div>
+        <span class="check-text">複数目的がある場合、優先順位を決めている</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="step">Step 2</span>
+      <h2>現場環境チェック</h2>
+      <span class="section-progress" id="sp2">0/6</span>
+    </div>
+    <div class="check-list" data-step="2">
+      <div class="check-item" onclick="toggle(this)">
+        <div class="checkbox"></div>
+        <span class="check-text">稼働予定フロアの面積が 100㎡以上（費用対効果が出る最低ライン）</span>
+      </div>
+      <div class="check-item" onclick="toggle(this)">
+        <div class="checkbox"></div>
+        <span class="check-text">床面が平坦で、段差・障害物が少ない環境を確認した</span>
+      </div>
+      <div class="check-item" onclick="toggle(this)">
+        <div class="checkbox"></div>
+        <span class="check-text">充電ドック設置場所と電源コンセントの位置を確認した</span>
+      </div>
+      <div class="check-item" onclick="toggle(this)">
+        <div class="checkbox"></div>
+        <span class="check-text">Wi-Fi環境または管理用ネットワーク（ある機種では必要）を確認した</span>
+      </div>
+      <div class="check-item" onclick="toggle(this)">
+        <div class="checkbox"></div>
+        <span class="check-text">エレベーター対応の必要有無（フロア間移動）を確認した</span>
+      </div>
+      <div class="check-item" onclick="toggle(this)">
+        <div class="checkbox"></div>
+        <span class="check-text">夜間・閉館後の稼働が可能な管理体制・セキュリティ環境がある</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="step">Step 3</span>
+      <h2>予算・ROI確認</h2>
+      <span class="section-progress" id="sp3">0/5</span>
+    </div>
+    <div class="check-list" data-step="3">
+      <div class="check-item" onclick="toggle(this)">
+        <div class="checkbox"></div>
+        <span class="check-text">初期費用（本体＋設置費用）の予算枠を確認・稟議に通している</span>
+      </div>
+      <div class="check-item" onclick="toggle(this)">
+        <div class="checkbox"></div>
+        <span class="check-text">年間の保守費用・消耗品コスト（ブラシ・フィルター・バッテリー等）を見積もった</span>
+      </div>
+      <div class="check-item" onclick="toggle(this)">
+        <div class="checkbox"></div>
+        <span class="check-text">現在の清掃人件費（月額）を正確に把握している</span>
+      </div>
+      <div class="check-item" onclick="toggle(this)">
+        <div class="checkbox"></div>
+        <span class="check-text">投資回収期間の目標（例：3年以内）を社内で設定した</span>
+      </div>
+      <div class="check-item" onclick="toggle(this)">
+        <div class="checkbox"></div>
+        <span class="check-text">リース・レンタル・購入の選択肢を比較検討した</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 4 -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="step">Step 4</span>
+      <h2>機種選定</h2>
+      <span class="section-progress" id="sp4">0/6</span>
+    </div>
+    <div class="check-list" data-step="4">
+      <div class="check-item" onclick="toggle(this)">
+        <div class="checkbox"></div>
+        <span class="check-text">複数メーカー（最低3社）のカタログ・デモを比較した</span>
+      </div>
+      <div class="check-item" onclick="toggle(this)">
+        <div class="checkbox"></div>
+        <span class="check-text">自社の現場環境での実機デモまたは試験走行を実施した（ショールームのみはNG）</span>
+      </div>
+      <div class="check-item" onclick="toggle(this)">
+        <div class="checkbox"></div>
+        <span class="check-text">導入後のメンテナンス体制（対応時間・訪問可否・部品調達）を確認した</span>
+      </div>
+      <div class="check-item" onclick="toggle(this)">
+        <div class="checkbox"></div>
+        <span class="check-text">同業種・同規模施設での導入事例・ユーザー評価を確認した</span>
+      </div>
+      <div class="check-item" onclick="toggle(this)">
+        <div class="checkbox"></div>
+        <span class="check-text">試験導入期間（無料貸出・短期レンタル）の交渉を行った</span>
+      </div>
+      <div class="check-item" onclick="toggle(this)">
+        <div class="checkbox"></div>
+        <span class="check-text">代理店・メーカーに縛られない第三者（専門家・コンサルタント）の意見を得た</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 5 -->
+  <div class="section-card">
+    <div class="section-header">
+      <span class="step">Step 5</span>
+      <h2>社内準備</h2>
+      <span class="section-progress" id="sp5">0/4</span>
+    </div>
+    <div class="check-list" data-step="5">
+      <div class="check-item" onclick="toggle(this)">
+        <div class="checkbox"></div>
+        <span class="check-text">担当スタッフへのロボット操作・メンテナンス教育の計画を立てた</span>
+      </div>
+      <div class="check-item" onclick="toggle(this)">
+        <div class="checkbox"></div>
+        <span class="check-text">清掃仕様書を「ロボット稼働後の体制」に合わせて更新した</span>
+      </div>
+      <div class="check-item" onclick="toggle(this)">
+        <div class="checkbox"></div>
+        <span class="check-text">緊急時（ロボットが止まった際）の対応フローを整備した</span>
+      </div>
+      <div class="check-item" onclick="toggle(this)">
+        <div class="checkbox"></div>
+        <span class="check-text">導入後の効果測定KPI（稼働率・清掃時間・コスト）を設定した</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="window.print()">📄 印刷する</button>
+    <button class="btn btn-ghost" onclick="resetAll()">リセット</button>
+  </div>
+
+  <div class="cta-box">
+    <h3>導入で迷っていますか？</h3>
+    <p>Zoomスポット相談（初回30分・無料）で、あなたの現場に合うかどうかを一緒に確認します。<br>代理店・メーカーに縛られない第三者の視点でアドバイスします。</p>
+    <button class="btn btn-primary" onclick="alert('ポートフォリオサイトのContactセクションからお申し込みください。')">無料相談を申し込む</button>
+  </div>
+
+</main>
+
+<footer>
+  清掃コンサルタント ひーくん | ビルクリーニング18年 × 実機検証済み専門家
+</footer>
+
+<script>
+  const TOTAL = 26;
+  const stepCounts = {1:5, 2:6, 3:5, 4:6, 5:4};
+  const stepChecked = {1:0, 2:0, 3:0, 4:0, 5:0};
+
+  function toggle(el) {
+    el.classList.toggle('checked');
+    const step = parseInt(el.closest('[data-step]').dataset.step);
+    stepChecked[step] = el.closest('[data-step]').querySelectorAll('.checked').length;
+    document.getElementById('sp' + step).textContent = stepChecked[step] + '/' + stepCounts[step];
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const done = Object.values(stepChecked).reduce((a,b) => a+b, 0);
+    const pct = Math.round(done / TOTAL * 100);
+    document.getElementById('progressCount').textContent = done + ' / ' + TOTAL + ' 完了';
+    document.getElementById('progressPct').textContent = pct + '%';
+    document.getElementById('progressFill').style.width = pct + '%';
+    const msg = document.getElementById('resultMsg');
+    msg.className = 'result-msg show';
+    if (pct >= 80) {
+      msg.className += ' result-80';
+      msg.textContent = '✅ 導入準備が整っています！この状態であれば、安心してロボット導入に進めます。';
+    } else if (pct >= 50) {
+      msg.className += ' result-50';
+      msg.textContent = '⚠️ 準備中。あといくつかの確認を終えてから導入を進めましょう。';
+    } else {
+      msg.className += ' result-low';
+      msg.textContent = '❌ 確認事項が多く残っています。焦らず一つずつ進めることが失敗を防ぎます。';
+    }
+    if (done === 0) msg.className = 'result-msg';
+  }
+
+  function resetAll() {
+    document.querySelectorAll('.check-item').forEach(el => el.classList.remove('checked'));
+    for (let i = 1; i <= 5; i++) { stepChecked[i] = 0; document.getElementById('sp'+i).textContent = '0/' + stepCounts[i]; }
+    updateProgress();
+  }
+</script>
+</body>
+</html>
